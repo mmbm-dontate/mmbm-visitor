@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MMBM Visitor Counter</title>
+
+<style>
+body{
+    margin:0;
+    padding:0;
+    background:transparent;
+    font-family:Arial, sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:60px;
+}
+
+#counter{
+    font-size:18px;
+    font-weight:bold;
+    color:#7b1e1e;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+</head>
+
+<body>
+
+<div id="counter">Loading...</div>
+
+<script>
+
+// Replace these two values
+const SUPABASE_URL = "https://qbexbzdnevrxjxzldepy.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_OdSrzj_esf5vemOMPJzZRg_Sa2Ud7bi";
+
+const supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+async function updateCounter(){
+
+    // Count only once per browser
+    if(!localStorage.getItem("mmbm_visited")){
+
+        await supabase.rpc("increment_visitor_counter");
+
+        localStorage.setItem("mmbm_visited","yes");
+    }
+
+    const { data, error } = await supabase
+        .from("website_visitors")
+        .select("total_visitors")
+        .eq("id",1)
+        .single();
+
+    if(error){
+        document.getElementById("counter").innerHTML="Unable to load";
+        return;
+    }
+
+    document.getElementById("counter").innerHTML =
+        "Website Visitors: " + data.total_visitors.toLocaleString();
+
+}
+
+updateCounter();
+
+</script>
+
+</body>
+</html>
