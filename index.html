@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>MMBM Visitor Counter</title>
 
 <style>
 body{
     margin:0;
-    padding:0;
     background:transparent;
     font-family:Arial, sans-serif;
     display:flex;
@@ -24,57 +24,70 @@ body{
 }
 </style>
 
-<script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 </head>
 
 <body>
 
 <div id="counter">Loading...</div>
 
-<script>
+<script type="module">
 
-// Replace these two values
-const SUPABASE_URL = "https://qbexbzdnevrxjxzldepy.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_OdSrzj_esf5vemOMPJzZRg_Sa2Ud7bi";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const supabase = createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
+const supabaseUrl = "https://qbexbzdnevrxjxzldepy.supabase.co";
 
-);
+const supabaseKey = "sb_publishable_OdSrzj_esf5vemOMPJzZRg_Sa2Ud7bi";
 
-async function updateCounter(){
+const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Count only once per browser
-    if(!localStorage.getItem("mmbm_visited")){
+async function loadCounter(){
 
-        await supabase.rpc("increment_visitor_counter");
+    try{
 
-        localStorage.setItem("mmbm_visited","yes");
-    }
+        // Count only once per browser
 
-    const { data, error } = await supabase
+        if(!localStorage.getItem("mmbm_visitor")){
+
+            await supabase.rpc("increment_visitor_counter");
+
+            localStorage.setItem("mmbm_visitor","true");
+
+        }
+
+        const { data, error } = await supabase
         .from("website_visitors")
         .select("total_visitors")
         .eq("id",1)
         .single();
 
-    if(error){
-        document.getElementById("counter").innerHTML="Unable to load";
-        return;
+        if(error){
+
+            document.getElementById("counter").innerHTML="Unable to load";
+
+            console.log(error);
+
+            return;
+
+        }
+
+        document.getElementById("counter").innerHTML =
+        "Website Visitors : " + data.total_visitors.toLocaleString();
+
     }
 
-    document.getElementById("counter").innerHTML =
-        "Website Visitors: " + data.total_visitors.toLocaleString();
+    catch(err){
+
+        console.log(err);
+
+        document.getElementById("counter").innerHTML="Error";
+
+    }
 
 }
 
-updateCounter();
+loadCounter();
 
 </script>
 
 </body>
 </html>
-
-</script>
